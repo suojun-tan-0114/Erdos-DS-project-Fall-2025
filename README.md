@@ -1,29 +1,113 @@
-This repository contains models and preprocessing pipelines for MRI-based classification of:
+# Brain Tumor Diagnosis Using MRI and CNNs
 
-1. Glioblastoma vs Lower-grade Gliomas (GBM vs Others)
-2. IDH Mutation Status (IDH-wildtype vs IDH-mutant)
+This repository contains my contributions to a larger **Erdős Institute Data Science Project (Fall 2025)** on brain tumor diagnosis using MRI data and deep learning.
 
-The work combines 2D multi-modal MRI slices with clinical metadata to build a hybrid deep learning framework for precision neuro-oncology.
+**Full group project:**  
+https://github.com/Erdos-Projects/fall-2025-brain-tumor-diagnosis
 
-📂 Notebook: 
-Glioblastoma_and_IDH_mutation.ipynb
+## Project Overview
 
-This notebook includes:
-- Preprocessing of the metadata and MRI images
-- some EDA needed for the models (sex vs tumor grade, age distribution, IDH mutation, 1p/19q codeletion)
-- Glioblastoma vs Others CNN model
-    - The dataset consists of 396 patients with Glioblastoma tumors and 99 others. We first set aside 20% of the cases as a held-out test set, and further divided the remaining data into 80% training and 20% validation subsets.
-    - For each patient, a single 2D slice corresponding to the plane of maximum tumor area was extracted from the segmentation mask.
-    - Modalities: ADC, Flair, T1, T1c, and T2
-    - Metadata features fed: sex, age, IDH mutation, 1p/19q codeletion
-    - The model uses a 2D CNN with metadata fusion to perform binary classification of glioma grade, distinguishing Glioblastoma from other gliomas.
-- IDH mutation classifier CNN model
-    - The dataset consists of 392 patients with IDH-wildtype and 103 with IDH-mutated gliomas. We apply the same split as the prior model.
-    - For each patient, a single 2D slice corresponding to the plane of maximum tumor area was extracted from the segmentation mask and used as model input across four MRI modalities (FLAIR, T1, T1c, and T2).
-    - The model jointly processes imaging and metadata features (sex and age) through a hybrid CNN–fully connected architecture to perform binary classification of IDH status.
+The project uses the **UCSF Preoperative Diffuse Glioma MRI (UCSF-PDGM)** dataset from The Cancer Imaging Archive (TCIA) to explore whether MRI scans and clinical metadata can be used to support brain tumor classification.
 
-GBM_classifier.pth
-- This file stores the trained weights for the 2D CNN with metadata fusion used to classify Glioblastoma vs other gliomas. 
+This personal repository focuses primarily on two binary classification tasks:
 
-IDH_classifier.pth
-- Best model for the IDH classifier (the epoch where training loss starts to plateau). This was then used to test against the hold-out test data. 
+1. **Glioblastoma vs. lower-grade gliomas**
+2. **IDH mutation status: IDH-wildtype vs. IDH-mutant**
+
+The models combine multi-modal MRI data with selected clinical metadata using a 2D convolutional neural network (CNN) with metadata fusion.
+
+## Dataset
+
+Data source:
+
+> Calabrese, E., Villanueva-Meyer, J., Rudie, J., Rauschecker, A., Baid, U., Bakas, S., Cha, S., Mongan, J., Hess, C. (2022).  
+> *The University of California San Francisco Preoperative Diffuse Glioma MRI (UCSF-PDGM), Version 5.*  
+> The Cancer Imaging Archive.  
+> https://doi.org/10.7937/tcia.bdgf-8v37
+
+The dataset includes MRI scans together with clinical and molecular metadata.
+
+For the models in this repository:
+
+- **Glioblastoma vs. Others**
+  - 396 glioblastoma cases
+  - 99 lower-grade glioma cases
+  - MRI modalities: ADC, FLAIR, T1, T1c, and T2
+  - Metadata features: sex, age, IDH mutation status, and 1p/19q codeletion status
+
+- **IDH Mutation Classifier**
+  - 392 IDH-wildtype cases
+  - 103 IDH-mutant cases
+  - MRI modalities: FLAIR, T1, T1c, and T2
+  - Metadata features: sex and age
+
+## Approach
+
+### Exploratory Data Analysis
+
+The EDA examines clinical and molecular characteristics of the dataset, including:
+
+- Tumor grade distribution
+- Age distribution
+- Sex distribution
+- IDH mutation status
+- 1p/19q codeletion status
+
+### MRI Preprocessing
+
+For each patient, a 2D MRI slice corresponding to the plane of maximum tumor area is selected using the tumor segmentation mask. The selected MRI modalities are then combined with clinical metadata for model training.
+
+### Train / Validation / Test Split
+
+A patient-level split is used:
+
+- 20% of patients are held out as the final test set
+- The remaining patients are divided into training and validation sets
+
+This keeps the final test data separate from model development.
+
+## Models
+
+### Glioblastoma vs. Other Gliomas
+
+A hybrid **2D CNN + metadata** model is used to classify glioblastoma versus lower-grade gliomas.
+
+The CNN extracts features from the MRI images, while a separate fully connected branch processes clinical metadata. The two representations are combined for the final prediction.
+
+### IDH Mutation Classification
+
+A second hybrid CNN model predicts whether a glioma is IDH-wildtype or IDH-mutant. The model uses four MRI modalities together with age and sex.
+
+## Repository Contents
+
+| File | Description |
+|---|---|
+| `EDA.ipynb` | Exploratory analysis of the UCSF-PDGM metadata |
+| `Glioblastoma and IDH mutation.ipynb` | Preprocessing and CNN modeling for glioblastoma and IDH mutation classification |
+| `GBM_classifier.pth` | Saved weights for the glioblastoma-vs-others classifier |
+| `IDH_classifier.pth` | Saved weights for the IDH mutation classifier |
+| `UCSF-PDGM-metadata_v5.csv` | Metadata used in the analysis |
+
+## Group Project
+
+The full team repository contains additional work by the project group, including:
+
+- 3D tumor vs. no-tumor classification
+- 2D tumor vs. no-tumor classification
+- 2D glioblastoma vs. other gliomas
+- 2D IDH mutation classification
+
+Full repository: https://github.com/Erdos-Projects/fall-2025-brain-tumor-diagnosis
+
+### Team Members
+
+- Chris Ewasiuk
+- Jacob Johnson
+- Wenwen Li
+- Suo-Jun Tan
+
+## Notes
+
+This repository is intended as a portfolio of my contributions to the group project. For the complete project structure, additional models, presentation materials, and collaborative work, please refer to the full team repository linked above.
+
+This work is for educational and research purposes and is not intended for clinical diagnosis or medical decision-making.
